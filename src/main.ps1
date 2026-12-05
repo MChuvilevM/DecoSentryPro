@@ -1,7 +1,7 @@
 # ==================================================================================
 # DECO SENTRY PRO v4.0.0
 # Скрипт комплексного мониторинга сетевых узлов DECO
-# Разработчик: М. Чувилев (Chuvilev M.)
+# Разработчик: М. Чувилев (MChuvilevM)
 # Дата: 13.04.2026
 # ==================================================================================
 # ОСОБЕННОСТИ:
@@ -370,6 +370,56 @@ $btnSave[1].Add_Click({
     } catch {
         Write-SentryLog "КРИТИЧЕСКАЯ ОШИБКА ПРИ ЭКСПОРТЕ."
         Show-SentryAlert "ОШИБКА: НЕ УДАЛОСЬ СОХРАНИТЬ ФАЙЛ."
+        # --- Модуль выгрузки файла обмена для 1С:Предприятие 8.3 ---
+function Export-DecoDataFor1C {
+    param(
+        [string]$ExportDir
+    )
+
+    try {
+        if (-not (Test-Path $ExportDir)) {
+            New-Item -ItemType Directory -Path $ExportDir -Force | Out-Null
+        }
+
+        $filePath = [System.IO.Path]::Combine($ExportDir, "DECO_1C_EXCHANGE.json")
+        $nodesList = New-Object System.Collections.ArrayList
+
+        foreach ($mac in $script:DecoData.Keys) {
+            $sData = $script:Stats[$mac]
+            $upValue = [math]::Round(($sData.UpCount / [math]::Max(1, $sData.TotalChecks)) * 100)
+            
+            $statusFlag = "Offline"
+            if ($sData.LastStatus) { $statusFlag = "Online" }
+
+            $nodeObj = New-Object PSObject
+            $nodeObj | Add-Member -MemberType NoteProperty -Name "MAC" -Value ([string]$mac)
+            $nodeObj | Add-Member -MemberType NoteProperty -Name "Name" -Value ([string]$script:DecoData[$mac].Name)
+            $nodeObj | Add-Member -MemberType NoteProperty -Name "IP" -Value ([string]$script:DecoData[$mac].IP)
+            $nodeObj | Add-Member -MemberType NoteProperty -Name "Status" -Value ([string]$statusFlag)
+            $nodeObj | Add-Member -MemberType NoteProperty -Name "UptimePercent" -Value ([int]$upValue)
+            $nodeObj | Add-Member -MemberType NoteProperty -Name "TotalChecks" -Value ([int]$sData.TotalChecks)
+            [void]$nodesList.Add($nodeObj)
+        }
+
+        $exchangePacket = New-Object PSObject
+        $exchangePacket | Add-Member -MemberType NoteProperty -Name "ExportDate" -Value ((Get-Date).ToString("yyyy-MM-ddTHH:mm:ss"))
+        $exchangePacket | Add-Member -MemberType NoteProperty -Name "HostName" -Value ([string]$env:COMPUTERNAME)
+        $exchangePacket | Add-Member -MemberType NoteProperty -Name "Version" -Value ([string]$script:Version)
+        $exchangePacket | Add-Member -MemberType NoteProperty -Name "Nodes" -Value $nodesList
+
+        $jsonContent = $exchangePacket | ConvertTo-Json -Depth 4
+        
+        # Сохраняем в UTF-8 без BOM (стандарт для ЧтениеJSON в 1С 8.3)
+        $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+        [System.IO.File]::WriteAllText($filePath, $jsonContent, $utf8NoBom)
+
+        Write-SentryLog "ФАЙЛ ДЛЯ 1С ОБНОВЛЕН: DECO_1C_EXCHANGE.json"
+    }
+    catch {
+        Write-SentryLog "ОШИБКА ВЫГРУЗКИ ДЛЯ 1С: $($_.Exception.Message)"
+    }
+}
+
     }
 })
 
