@@ -4,7 +4,7 @@
   <img src="https://img.shields.io/badge/PS_5.1-LEGACY-blue?style=for-the-badge&logo=powershell" alt="PS 5.1">
   <img src="https://img.shields.io/badge/IDE-PowerShell_ISE-red?style=for-the-badge&logo=powershell" alt="ISE">
   <img src="https://img.shields.io/badge/UI-WPF_/_XAML-orange?style=for-the-badge&logo=windows" alt="UI">
-  [![1C:Enterprise 8.3](https://img.shields.io/badge/1С:Предприятие-8.3_BSL-FFCC00?style=plastic&labelColor=E30613&logoColor=white)](https://github.com/MChuvilevM/1C-chestny-znak-warehouse)
+  <img src="https://shields.io" alt="1C:Enterprise 8.3 Integration">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License">
 </p>
 
