@@ -4,7 +4,7 @@
   <img src="https://img.shields.io/badge/PS_5.1-LEGACY-blue?style=for-the-badge&logo=powershell" alt="PS 5.1">
   <img src="https://img.shields.io/badge/IDE-PowerShell_ISE-red?style=for-the-badge&logo=powershell" alt="ISE">
   <img src="https://img.shields.io/badge/UI-WPF_/_XAML-orange?style=for-the-badge&logo=windows" alt="UI">
-  <img src="https://img.shields.io/badge/Level-Middle-green?style=for-the-badge" alt="Middle">
+  <img width="48" height="34" alt="1c_small" src="https://github.com/user-attachments/assets/ec4acbca-f121-4b9f-8b68-b77ea74a241a" />
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License">
 </p>
 
