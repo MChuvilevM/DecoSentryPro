@@ -1,2 +1,6 @@
-*.bsl linguist-language=1C-Enterprise
+*.bsl linguist-language=1C Enterprise
 *.bsl linguist-detectable=true
+*.ps1 text eol=lf
+*.bsl text eol=lf
+*.md text eol=lf
+*.json text eol=lf
