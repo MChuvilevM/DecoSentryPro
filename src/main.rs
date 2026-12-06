@@ -99,7 +99,6 @@ impl DecoSentryApp {
 
         ctx.set_fonts(fonts);
     }
-
     fn apply_neon_theme(ctx: &egui::Context) {
         let mut visuals = egui::Visuals::dark();
         visuals.window_fill = NEON_BG;
@@ -192,7 +191,6 @@ impl eframe::App for DecoSentryApp {
                             auto_export_1c: false,
                         });
                     }
-
                     ui.add_space(10.0);
 
                     let (watch_label, watch_bg, watch_fg) = if self.monitoring_active {
@@ -273,268 +271,295 @@ impl eframe::App for DecoSentryApp {
                                 .show(ui, |ui| {
                                     ui.set_min_width(ui.available_width());
                                     let logs = &self.state.lock().unwrap().logs;
-
                                     for line in logs {
-                                      ui.label(
-                                    egui::RichText::new(line)
-                                    .monospace()
-                                    .size(11.5)
-                                    .color(NEON_LIME),
-                                    );
+                                        ui.label(
+                                            egui::RichText::new(line)
+                                                .monospace()
+                                                .size(11.5)
+                                                .color(NEON_LIME),
+                                        );
                                     }
-                                    });
-                                    });
-                                    });
-                                    cols[1].vertical(|ui| {
-                                    let (nodes_snapshot, online_count) = {
-                                    let st = self.state.lock().unwrap();
-                                    let on = st.nodes.iter().filter(|n| n.is_online).count();
-                                    (st.nodes.clone(), on)
-                                    };
-                                    ui.horizontal(|ui| {
-                                    ui.label(
-                                    egui::RichText::new("DIAGNOSTIC REPORT")
-                                    .color(NEON_LIME)
-                                    .strong()
-                                    .size(14.0),
-                                    );
-                                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                    ui.label(
-                                    egui::RichText::new(format!(
+                                });
+                        });
+                });
+                cols.vertical(|ui| {
+                    let (nodes_snapshot, online_count) = {
+                        let st = self.state.lock().unwrap();
+                        let on = st.nodes.iter().filter(|n| n.is_online).count();
+                        (st.nodes.clone(), on)
+                    };
+
+                    ui.horizontal(|ui| {
+                        ui.label(
+                            egui::RichText::new("DIAGNOSTIC REPORT")
+                                .color(NEON_LIME)
+                                .strong()
+                                .size(14.0),
+                        );
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            ui.label(
+                                egui::RichText::new(format!(
                                     "ONLINE: {} / {}",
                                     online_count,
                                     nodes_snapshot.len()
-                                    ))
-                                    .color(NEON_LIME)
-                                    .strong(),
-                                    );
-                                    });
-                                    });
-                                    ui.add_space(6.0);
-                                    egui::Frame::group(ui.style())
-                                    .fill(NEON_BG)
-                                    .stroke(egui::Stroke::new(1.0, NEON_BORDER))
-                                    .inner_margin(egui::Margin::same(10.0))
-                                    .show(ui, |ui| {
-                                    egui::ScrollArea::vertical()
-                                    .id_salt("report_table")
-                                    .max_height(430.0)
-                                    .show(ui, |ui| {
+                                ))
+                                .color(NEON_LIME)
+                                .strong(),
+                            );
+                        });
+                    });
+
+                    ui.add_space(6.0);
+
+                    egui::Frame::group(ui.style())
+                        .fill(NEON_BG)
+                        .stroke(egui::Stroke::new(1.0, NEON_BORDER))
+                        .inner_margin(egui::Margin::same(10.0))
+                        .show(ui, |ui| {
+                            egui::ScrollArea::vertical()
+                                .id_salt("report_table")
+                                .max_height(430.0)
+                                .show(ui, |ui| {
                                     ui.set_min_width(ui.available_width());
                                     egui::Grid::new("deco_report_grid")
-                                    .num_columns(4)
-                                    .spacing([18.0, 10.0])
-                                    .striped(true)
-                                    .show(ui, |ui| {
-                                    for col_name in ["Point", "IP", "Status", "Uptime"] {
-                                    ui.label(
-                                    egui::RichText::new(col_name)
-                                    .color(NEON_LIME)
-                                    .monospace()
-                                    .strong(),
-                                    );
-                                    }
-                                    ui.end_row();
-                                    for node in &nodes_snapshot {
-                                    ui.label(
-                                    egui::RichText::new(&node.name)
-                                    .color(egui::Color32::WHITE)
-                                    .monospace(),
-                                    );
-                                    ui.label(
-                                    egui::RichText::new(&node.ip)
-                                    .color(NEON_LIME)
-                                    .monospace(),
-                                    );
-                                    let (status_txt, status_col) =
-                                    if node.total_checks == 0 {
-                                    ("○ WAIT", egui::Color32::GRAY)
-                                    } else if node.is_online {
-                                    ("● ONLINE", NEON_LIME)
-                                    } else {
-                                    ("○ OFFLINE", NEON_RED)
-                                    };
-                                    ui.label(
-                                    egui::RichText::new(status_txt)
-                                    .color(status_col)
-                                    .monospace()
-                                    .strong(),
-                                    );
-                                    ui.label(
-                                    egui::RichText::new(format!(
-                                    "{}%",
-                                    node.uptime_percent()
-                                    ))
-                                    .color(NEON_LIME)
-                                    .monospace(),
-                                    );
-                                    ui.end_row();
-                                    }
-                                    });
-                                    });
-                                    });
-                                    });
-                                    });
-                                    });
-                                    if let Some(msg) = self.alert_message.clone() {
-                                    egui::Window::new("SYSTEM MESSAGE")
-                                    .collapsible(false)
-                                    .resizable(false)
-                                    .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
-                                    .fixed_size([360.0, 160.0])
-                                    .show(ctx, |ui| {
-                                    ui.vertical_centered(|ui| {
-                                    ui.add_space(16.0);
-                                    ui.label(
-                                    egui::RichText::new(msg)
-                                    .color(NEON_LIME)
-                                    .strong()
-                                    .size(13.5),
-                                    );
-                                    ui.add_space(22.0);
-                                    let ok_btn = egui::Button::new(
-                                    egui::RichText::new("ПРИНЯТО")
-                                    .color(egui::Color32::WHITE)
-                                    .strong(),
-                                    )
-                                    .fill(NEON_BG)
-                                    .stroke(egui::Stroke::new(1.5, NEON_LIME))
-                                    .min_size(egui::vec2(120.0, 35.0));
-                                    if ui.add(ok_btn).clicked() {
-                                    self.alert_message = None;
-                                    }
-                                    });
-                                    });
-                                    }
-                                    }
-                                    }
-                                    fn load_config() -> (Vec, String) {
-                                    let exe_dir = std::env::current_exe()
-                                    .ok()
-                                    .and_then(|p| p.parent().map(|d| d.to_path_buf()))
-                                    .unwrap_or_else(|| PathBuf::from("."));
-                                    let cfg_path = exe_dir.join("config.json");
-                                    if !cfg_path.exists() {
-                                    let sample = "[\n {\n "MAC": "00-00-00-00-00-01",\n "Name": "Node_Alpha",\n "TargetIP": "192.168.1.101"\n }\n]";
-                                    let _ = fs::write(&cfg_path, sample);
-                                    return (
-                                    vec![NodeState::from_config(NodeConfig {
-                                    mac: "00-00-00-00-00-01".into(),
-                                    name: "Node_Alpha".into(),
-                                    target_ip: "192.168.1.101".into(),
-                                    })],
-                                    format!("Создан шаблон config.json: {}", cfg_path.display()),
-                                    );
-                                    }
-                                    match fs::read_to_string(&cfg_path) {
-                                    Ok(raw) => {
-                                    let clean = raw.trim_start_matches('\u{feff}');
-                                    match serde_json::from_str::<Vec>(clean) {
-                                    Ok(list) => {
-                                    let count = list.len();
-                                    let nodes = list.into_iter().map(NodeState::from_config).collect();
-                                    (nodes, format!("Загружено узлов из config.json: {}", count))
-                                    }
-                                    Err(e) => (vec![], format!("Ошибка парсинга config.json: {}", e)),
-                                    }
-                                    }
-                                    Err(e) => (vec![], format!("Не удалось прочитать config.json: {}", e)),
-                                    }
-                                    }
-                                    fn main() -> eframe::Result<()> {
-                                    let (initial_nodes, init_msg) = load_config();
-                                    let mut initial_state = SharedState {
-                                    nodes: initial_nodes,
-                                    logs: Vec::new(),
-                                    is_scanning: false,
-                                    scan_progress: 0.0,
-                                    };
-                                    initial_state.log("СИСТЕМА DECO SENTRY PRO v5.0 ЗАПУЩЕНА.");
-                                    initial_state.log(init_msg);
-                                    initial_state.log("ОЖИДАНИЕ КОМАНДЫ...");
-                                    let state = Arc::new(Mutex::new(initial_state));
-                                    let (cmd_tx, mut cmd_rx) = mpsc::unbounded_channel::();
-                                    let worker_state = Arc::clone(&state);
-                                    std::thread::spawn(move || {
-                                    let rt = tokio::runtime::Builder::new_multi_thread()
-                                    .enable_all()
-                                    .build()
-                                    .expect("Failed to create Tokio runtime");
-                                    rt.block_on(async move {
-                                    while let Some(cmd) = cmd_rx.recv().await {
-                                    match cmd {
-                                    WorkerCmd::ScanNow { auto_export_1c } => {
-                                    let arp_map = arp::get_arp_table();
-                                    let targets: Vec<(usize, String)> = {
-                                    let mut st = worker_state.lock().unwrap();
-                                    if st.is_scanning || st.nodes.is_empty() {
-                                    continue;
-                                    }
-                                    st.is_scanning = true;
-                                    st.scan_progress = 0.25;
-                                    let mut arp_logs = Vec::new();
-                                    for node in &mut st.nodes {
-                                    let norm_mac = arp::normalize_mac(&node.mac);
-                                    if let Some(actual_ip) = arp_map.get(&norm_mac) {
+                                        .num_columns(4)
+                                        .spacing([18.0, 10.0])
+                                        .striped(true)
+                                        .show(ui, |ui| {
+                                            for col_name in ["Point", "IP", "Status", "Uptime"] {
+                                                ui.label(
+                                                    egui::RichText::new(col_name)
+                                                        .color(NEON_LIME)
+                                                        .monospace()
+                                                        .strong(),
+                                                );
+                                            }
+                                            ui.end_row();
+
+                                            for node in &nodes_snapshot {
+                                                ui.label(
+                                                    egui::RichText::new(&node.name)
+                                                        .color(egui::Color32::WHITE)
+                                                        .monospace(),
+                                                );
+                                                ui.label(
+                                                    egui::RichText::new(&node.ip)
+                                                        .color(NEON_LIME)
+                                                        .monospace(),
+                                                );
+
+                                                let (status_txt, status_col) =
+                                                    if node.total_checks == 0 {
+                                                        ("○ WAIT", egui::Color32::GRAY)
+                                                    } else if node.is_online {
+                                                        ("● ONLINE", NEON_LIME)
+                                                    } else {
+                                                        ("○ OFFLINE", NEON_RED)
+                                                    };
+
+                                                ui.label(
+                                                    egui::RichText::new(status_txt)
+                                                        .color(status_col)
+                                                        .monospace()
+                                                        .strong(),
+                                                );
+
+                                                ui.label(
+                                                    egui::RichText::new(format!(
+                                                        "{}%",
+                                                        node.uptime_percent()
+                                                    ))
+                                                    .color(NEON_LIME)
+                                                    .monospace(),
+                                                );
+                                                ui.end_row();
+                                            }
+                                        });
+                                });
+                        });
+                });
+            });
+        });
+
+        if let Some(msg) = self.alert_message.clone() {
+            egui::Window::new("SYSTEM MESSAGE")
+                .collapsible(false)
+                .resizable(false)
+                .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+                .fixed_size([360.0, 160.0])
+                .show(ctx, |ui| {
+                    ui.vertical_centered(|ui| {
+                        ui.add_space(16.0);
+                        ui.label(
+                            egui::RichText::new(msg)
+                                .color(NEON_LIME)
+                                .strong()
+                                .size(13.5),
+                        );
+                        ui.add_space(22.0);
+                        let ok_btn = egui::Button::new(
+                            egui::RichText::new("ПРИНЯТО")
+                                .color(egui::Color32::WHITE)
+                                .strong(),
+                        )
+                        .fill(NEON_BG)
+                        .stroke(egui::Stroke::new(1.5, NEON_LIME))
+                        .min_size(egui::vec2(120.0, 35.0));
+
+                        if ui.add(ok_btn).clicked() {
+                            self.alert_message = None;
+                        }
+                    });
+                });
+        }
+    }
+}
+
+fn load_config() -> (Vec<NodeState>, String) {
+    let exe_dir = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.to_path_buf()))
+        .unwrap_or_else(|| PathBuf::from("."));
+
+    let cfg_path = exe_dir.join("config.json");
+
+    if !cfg_path.exists() {
+        let sample = "[\n  {\n    \"MAC\": \"00-00-00-00-00-01\",\n    \"Name\": \"Node_Alpha\",\n    \"TargetIP\": \"192.168.1.101\"\n  }\n]";
+        let _ = fs::write(&cfg_path, sample);
+        return (
+            vec![NodeState::from_config(NodeConfig {
+                mac: "00-00-00-00-00-01".into(),
+                name: "Node_Alpha".into(),
+                target_ip: "192.168.1.101".into(),
+            })],
+            format!("Создан шаблон config.json: {}", cfg_path.display()),
+        );
+    }
+
+    match fs::read_to_string(&cfg_path) {
+        Ok(raw) => {
+            let clean = raw.trim_start_matches('\u{feff}');
+            match serde_json::from_str::<Vec<NodeConfig>>(clean) {
+                Ok(list) => {
+                    let count = list.len();
+                    let nodes = list.into_iter().map(NodeState::from_config).collect();
+                    (nodes, format!("Загружено узлов из config.json: {}", count))
+                }
+                Err(e) => (vec![], format!("Ошибка парсинга config.json: {}", e)),
+            }
+        }
+        Err(e) => (vec![], format!("Не удалось прочитать config.json: {}", e)),
+    }
+}
+
+fn main() -> eframe::Result<()> {
+    let (initial_nodes, init_msg) = load_config();
+
+    let mut initial_state = SharedState {
+        nodes: initial_nodes,
+        logs: Vec::new(),
+        is_scanning: false,
+        scan_progress: 0.0,
+    };
+    initial_state.log("СИСТЕМА DECO SENTRY PRO v5.0 ЗАПУЩЕНА.");
+    initial_state.log(init_msg);
+    initial_state.log("ОЖИДАНИЕ КОМАНДЫ...");
+
+    let state = Arc::new(Mutex::new(initial_state));
+    let (cmd_tx, mut cmd_rx) = mpsc::unbounded_channel::<WorkerCmd>();
+
+    let worker_state = Arc::clone(&state);
+    std::thread::spawn(move || {
+        let rt = tokio::runtime::Builder::new_multi_thread()
+            .enable_all()
+            .build()
+            .expect("Failed to create Tokio runtime");
+
+        rt.block_on(async move {
+            while let Some(cmd) = cmd_rx.recv().await {
+                match cmd {
+                    WorkerCmd::ScanNow { auto_export_1c } => {
+                        let arp_map = arp::get_arp_table();
+
+                        let targets: Vec<(usize, String)> = {
+                            let mut st = worker_state.lock().unwrap();
+                            if st.is_scanning || st.nodes.is_empty() {
+                                continue;
+                            }
+                            st.is_scanning = true;
+                            st.scan_progress = 0.25;
+
+                            let mut arp_logs = Vec::new();
+                            for node in &mut st.nodes {
+                                let norm_mac = arp::normalize_mac(&node.mac);
+                                if let Some(actual_ip) = arp_map.get(&norm_mac) {
                                     if &node.ip != actual_ip {
-                                    arp_logs.push(format!(
-                                    "ARP: {} ({}) сменил IP: {} -> {}",
-                                    node.name, norm_mac, node.ip, actual_ip
-                                    ));
-                                    node.ip = actual_ip.clone();
+                                        arp_logs.push(format!(
+                                            "ARP: {} ({}) сменил IP: {} -> {}",
+                                            node.name, norm_mac, node.ip, actual_ip
+                                        ));
+                                        node.ip = actual_ip.clone();
                                     }
-                                    }
-                                    }
-                                    for msg in arp_logs {
-                                    st.log(msg);
-                                    }
-                                    st.nodes
-                                    .iter()
-                                    .enumerate()
-                                    .map(|(i, n)| (i, n.ip.clone()))
-                                    .collect()
-                                    };
-                                    let results = pinger::scan_all_nodes(targets).await;
-                                    let mut st = worker_state.lock().unwrap();
-                                    for (idx, rtt) in results {
-                                    if let Some(node) = st.nodes.get_mut(idx) {
-                                    node.total_checks += 1;
-                                    node.last_latency_ms = rtt;
-                                    if rtt.is_some() {
+                                }
+                            }
+                            for msg in arp_logs {
+                                st.log(msg);
+                            }
+
+                            st.nodes
+                                .iter()
+                                .enumerate()
+                                .map(|(i, n)| (i, n.ip.clone()))
+                                .collect()
+                        };
+
+                        let results = pinger::scan_all_nodes(targets).await;
+
+                        let mut st = worker_state.lock().unwrap();
+                        for (idx, rtt) in results {
+                            if let Some(node) = st.nodes.get_mut(idx) {
+                                node.total_checks += 1;
+                                node.last_latency_ms = rtt;
+                                if rtt.is_some() {
                                     node.is_online = true;
                                     node.successful_checks += 1;
-                                    } else {
+                                } else {
                                     node.is_online = false;
-                                    }
-                                    }
-                                    }
-                                    st.scan_progress = 1.0;
-                                    st.is_scanning = false;
-                                    if auto_export_1c {
-                                    st.log("ФОНОВАЯ СИНХРОНИЗАЦИЯ: OK");
-                                    match exporter::export_1c_json(&st.nodes) {
-                                    Ok(_) => st.log("ФАЙЛ ДЛЯ 1С ОБНОВЛЕН: DECO_1C_EXCHANGE.json"),
-                                    Err(e) => st.log(format!("ОШИБКА ВЫГРУЗКИ ДЛЯ 1С: {}", e)),
-                                    }
-                                    } else {
-                                    st.log("СКАНИРОВАНИЕ ЗАВЕРШЕНО. ОТЧЕТ ОБНОВЛЕН.");
-                                    }
-                                    st.scan_progress = 0.0;
-                                    }
-                                    }
-                                    }
-                                    });
-                                    });
-                                    let options = eframe::NativeOptions {
-                                    viewport: egui::ViewportBuilder::default()
-                                    .with_inner_size([920.0, 560.0])
-                                    .with_min_inner_size([840.0, 500.0])
-                                    .with_title("Deco Sentry Pro v5.0"),
-                                    ..Default::default()
-                                    };
-                                    eframe::run_native(
-                                    "DecoSentryPro",
-                                    options,
-                                    Box::new(move |cc| Ok(Box::new(DecoSentryApp::new(cc, state, cmd_tx)))),
-                                    )
-                                    }
+                                }
+                            }
+                        }
+
+                        st.scan_progress = 1.0;
+                        st.is_scanning = false;
+
+                        if auto_export_1c {
+                            st.log("ФОНОВАЯ СИНХРОНИЗАЦИЯ: OK");
+                            match exporter::export_1c_json(&st.nodes) {
+                                Ok(_) => st.log("ФАЙЛ ДЛЯ 1С ОБНОВЛЕН: DECO_1C_EXCHANGE.json"),
+                                Err(e) => st.log(format!("ОШИБКА ВЫГРУЗКИ ДЛЯ 1С: {}", e)),
+                            }
+                        } else {
+                            st.log("СКАНИРОВАНИЕ ЗАВЕРШЕНО. ОТЧЕТ ОБНОВЛЕН.");
+                        }
+
+                        st.scan_progress = 0.0;
+                    }
+                }
+            }
+        });
+    });
+
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_inner_size([920.0, 560.0])
+            .with_min_inner_size([840.0, 500.0])
+            .with_title("Deco Sentry Pro v5.0"),
+        ..Default::default()
+    };
+
+    eframe::run_native(
+        "DecoSentryPro",
+        options,
+        Box::new(move |cc| Ok(Box::new(DecoSentryApp::new(cc, state, cmd_tx)))),
+    )
+}
