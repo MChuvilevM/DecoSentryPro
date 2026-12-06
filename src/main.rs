@@ -282,7 +282,7 @@ impl eframe::App for DecoSentryApp {
                                 });
                         });
                 });
-                cols.vertical(|ui| {
+                cols[1].vertical(|ui| {
                     let (nodes_snapshot, online_count) = {
                         let st = self.state.lock().unwrap();
                         let on = st.nodes.iter().filter(|n| n.is_online).count();
