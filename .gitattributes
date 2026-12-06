@@ -1,5 +1,9 @@
 *.bsl linguist-language=1C Enterprise
 *.bsl linguist-detectable=true
+*.rs linguist-language=Rust
+*.rs linguist-detectable=true
+*.rs text eol=lf
+*.toml text eol=lf
 *.ps1 text eol=lf
 *.bsl text eol=lf
 *.md text eol=lf
