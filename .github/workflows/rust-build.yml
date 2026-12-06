@@ -13,17 +13,16 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build release binary
-        working-directory: DecoSentry-rs
         run: cargo build --release
 
       - name: Upload DecoSentryPro.exe artifact
         uses: actions/upload-artifact@v4
         with:
           name: DecoSentryPro-v5.0-win64
-          path: DecoSentry-rs/target/release/DecoSentryPro.exe
+          path: target/release/DecoSentryPro.exe
