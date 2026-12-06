@@ -1,8 +1,9 @@
 name: Build DecoSentryPro v5.0 (Windows)
 
 on:
+  workflow_dispatch:
   push:
-    branches: [ "feat/rust-v5" ]
+    branches: [ "main", "feat/rust-v5" ]
   pull_request:
     branches: [ "main" ]
 
