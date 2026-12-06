@@ -34,7 +34,7 @@ pub fn get_arp_table() -> HashMap<String, String> {
             let rows = std::slice::from_raw_parts(table.table.as_ptr(), count);
 
             for row in rows {
-                if row.dwPhysAddrLen == 6 && row.dwType != 2 {
+                if row.dwPhysAddrLen == 6 && row.Anonymous.dwType != 2 {
                     let mac = format!(
                         "{:02X}-{:02X}-{:02X}-{:02X}-{:02X}-{:02X}",
                         row.bPhysAddr[0],
