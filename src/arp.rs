@@ -63,3 +63,32 @@ pub fn get_arp_table() -> HashMap<String, String> {
 pub fn get_arp_table() -> HashMap<String, String> {
     HashMap::new()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::normalize_mac;
+
+    #[test]
+    fn normalize_mac_converts_lowercase_colons() {
+        assert_eq!(
+            normalize_mac("f0:a7:31:b8:f1:78"),
+            "F0-A7-31-B8-F1-78"
+        );
+    }
+
+    #[test]
+    fn normalize_mac_trims_surrounding_whitespace() {
+        assert_eq!(
+            normalize_mac("  f0-a7-31-b8-f1-78  "),
+            "F0-A7-31-B8-F1-78"
+        );
+    }
+
+    #[test]
+    fn normalize_mac_accepts_already_normalized_value() {
+        assert_eq!(
+            normalize_mac("F0-A7-31-B8-F1-78"),
+            "F0-A7-31-B8-F1-78"
+        );
+    }
+}
