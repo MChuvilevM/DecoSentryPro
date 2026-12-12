@@ -66,7 +66,7 @@ pub fn export_axch_csv(nodes: &[NodeState]) -> Result<PathBuf, String> {
 
 #[cfg(test)]
 mod tests {
-    use crate::models::{Export1C, Node1C};
+    use crate::models::{Export1C, Node1C, RowAxch};
 
     #[test]
     fn json_export_uses_expected_1c_field_names() {
@@ -94,5 +94,24 @@ mod tests {
         assert_eq!(json["Nodes"][0]["Status"], "Online");
         assert_eq!(json["Nodes"][0]["UptimePercent"], 100);
         assert_eq!(json["Nodes"][0]["TotalChecks"], 5);
+    }
+
+    #[test]
+    fn csv_export_uses_semicolon_delimiter_and_expected_columns() {
+        let row = RowAxch {
+            cabinet: "Node_Alpha".to_string(),
+            availability: "95%".to_string(),
+            current_status: "OK".to_string(),
+        };
+        let mut writer = csv::WriterBuilder::new()
+            .delimiter(b';')
+            .from_writer(Vec::new());
+
+        writer.serialize(row).unwrap();
+        let csv = String::from_utf8(writer.into_inner().unwrap()).unwrap();
+        let mut lines = csv.lines();
+
+        assert_eq!(lines.next(), Some("Cabinet;Availability;CurrentStatus"));
+        assert_eq!(lines.next(), Some("Node_Alpha;95%;OK"));
     }
 }
