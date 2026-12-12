@@ -63,3 +63,36 @@ pub fn export_axch_csv(nodes: &[NodeState]) -> Result<PathBuf, String> {
 
     Ok(path)
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::models::{Export1C, Node1C};
+
+    #[test]
+    fn json_export_uses_expected_1c_field_names() {
+        let payload = Export1C {
+            export_date: "2026-12-12T12:00:00".to_string(),
+            host_name: "TEST-PC".to_string(),
+            version: "5.0.0".to_string(),
+            nodes: vec![Node1C {
+                mac: "00-00-00-00-00-01".to_string(),
+                name: "Node_Alpha".to_string(),
+                ip: "192.168.1.101".to_string(),
+                status: "Online".to_string(),
+                uptime_percent: 100,
+                total_checks: 5,
+            }],
+        };
+
+        let json = serde_json::to_value(payload).unwrap();
+
+        assert_eq!(json["HostName"], "TEST-PC");
+        assert_eq!(json["Version"], "5.0.0");
+        assert_eq!(json["Nodes"][0]["MAC"], "00-00-00-00-00-01");
+        assert_eq!(json["Nodes"][0]["Name"], "Node_Alpha");
+        assert_eq!(json["Nodes"][0]["IP"], "192.168.1.101");
+        assert_eq!(json["Nodes"][0]["Status"], "Online");
+        assert_eq!(json["Nodes"][0]["UptimePercent"], 100);
+        assert_eq!(json["Nodes"][0]["TotalChecks"], 5);
+    }
+}
