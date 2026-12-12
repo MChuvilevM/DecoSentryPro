@@ -10,6 +10,24 @@ pub struct NodeConfig {
     pub target_ip: String,
 }
 
+impl NodeConfig {
+    pub fn validate(&self) -> Result<(), String> {
+        use std::net::Ipv4Addr;
+        use std::str::FromStr;
+
+        if self.mac.trim().is_empty() {
+            return Err("MAC-адрес не может быть пустым".to_string());
+        }
+        if self.name.trim().is_empty() {
+            return Err("Имя узла не может быть пустым".to_string());
+        }
+        if Ipv4Addr::from_str(self.target_ip.trim()).is_err() {
+            return Err(format!("Некорректный IPv4-адрес: {}", self.target_ip));
+        }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct NodeState {
     pub mac: String,
