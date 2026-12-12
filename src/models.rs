@@ -95,3 +95,52 @@ pub struct RowAxch {
     #[serde(rename = "CurrentStatus")]
     pub current_status: String,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{NodeConfig, NodeState};
+
+    fn test_node() -> NodeState {
+        NodeState::from_config(NodeConfig {
+            mac: "00-00-00-00-00-01".to_string(),
+            name: "Node_Alpha".to_string(),
+            target_ip: "192.168.1.101".to_string(),
+        })
+    }
+
+    #[test]
+    fn uptime_is_zero_before_first_check() {
+        assert_eq!(test_node().uptime_percent(), 0);
+    }
+
+    #[test]
+    fn uptime_is_rounded_to_nearest_integer() {
+        let mut node = test_node();
+        node.total_checks = 3;
+        node.successful_checks = 2;
+
+        assert_eq!(node.uptime_percent(), 67);
+    }
+
+    #[test]
+    fn uptime_is_one_hundred_when_all_checks_succeed() {
+        let mut node = test_node();
+        node.total_checks = 12;
+        node.successful_checks = 12;
+
+        assert_eq!(node.uptime_percent(), 100);
+    }
+
+    #[test]
+    fn status_values_match_exchange_contract() {
+        let mut node = test_node();
+
+        assert_eq!(node.status_1c(), "Offline");
+        assert_eq!(node.status_axch(), "DOWN");
+
+        node.is_online = true;
+
+        assert_eq!(node.status_1c(), "Online");
+        assert_eq!(node.status_axch(), "OK");
+    }
+}
