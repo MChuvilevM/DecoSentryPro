@@ -456,11 +456,12 @@ fn load_config() -> (Vec<NodeState>, String) {
                         (nodes, format!("Загружено узлов из config.json: {}", count))
                     } else {
                         let error_count = errors.len();
+                        let node_count = nodes.len();
                         (
                             nodes,
                             format!(
                                 "Загружено узлов: {}. Пропущено записей: {}. {}",
-                                nodes.len(),
+                                node_count,
                                 error_count,
                                 errors.join("; ")
                             ),
