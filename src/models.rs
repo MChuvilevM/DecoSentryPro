@@ -1,4 +1,6 @@
 use serde::{Deserialize, Serialize};
+use std::net::Ipv4Addr;
+use std::str::FromStr;
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct NodeConfig {
@@ -8,6 +10,21 @@ pub struct NodeConfig {
     pub name: String,
     #[serde(rename = "TargetIP")]
     pub target_ip: String,
+}
+
+impl NodeConfig {
+    pub fn validate(&self) -> Result<(), String> {
+        if self.mac.trim().is_empty() {
+            return Err("MAC-адрес не может быть пустым".to_string());
+        }
+        if self.name.trim().is_empty() {
+            return Err("Имя узла не может быть пустым".to_string());
+        }
+        if Ipv4Addr::from_str(self.target_ip.trim()).is_err() {
+            return Err(format!("Некорректный IPv4-адрес: {}", self.target_ip));
+        }
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -100,12 +117,45 @@ pub struct RowAxch {
 mod tests {
     use super::{NodeConfig, NodeState};
 
-    fn test_node() -> NodeState {
-        NodeState::from_config(NodeConfig {
+    fn test_config() -> NodeConfig {
+        NodeConfig {
             mac: "00-00-00-00-00-01".to_string(),
             name: "Node_Alpha".to_string(),
             target_ip: "192.168.1.101".to_string(),
-        })
+        }
+    }
+
+    fn test_node() -> NodeState {
+        NodeState::from_config(test_config())
+    }
+
+    #[test]
+    fn config_accepts_valid_node() {
+        assert!(test_config().validate().is_ok());
+    }
+
+    #[test]
+    fn config_rejects_empty_mac() {
+        let mut config = test_config();
+        config.mac = " ".to_string();
+
+        assert!(config.validate().is_err());
+    }
+
+    #[test]
+    fn config_rejects_empty_name() {
+        let mut config = test_config();
+        config.name.clear();
+
+        assert!(config.validate().is_err());
+    }
+
+    #[test]
+    fn config_rejects_invalid_ipv4() {
+        let mut config = test_config();
+        config.target_ip = "999.1.1.1".to_string();
+
+        assert!(config.validate().is_err());
     }
 
     #[test]
