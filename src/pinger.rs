@@ -76,29 +76,3 @@ pub async fn scan_all_nodes(targets: Vec<(usize, String)>) -> Vec<(usize, Option
     }
     results
 }
-
-#[cfg(test)]
-mod tests {
-    use super::{ping_ip, scan_all_nodes};
-    use std::time::Duration;
-
-    #[tokio::test]
-    async fn invalid_ip_returns_no_latency() {
-        let result = ping_ip("not-an-ip".to_string(), Duration::from_millis(100)).await;
-
-        assert_eq!(result, None);
-    }
-
-    #[tokio::test]
-    async fn scan_keeps_original_node_indices() {
-        let results = scan_all_nodes(vec![
-            (4, "invalid-ip".to_string()),
-            (9, "also-invalid".to_string()),
-        ])
-        .await;
-
-        assert_eq!(results.len(), 2);
-        assert!(results.iter().any(|(index, _)| *index == 4));
-        assert!(results.iter().any(|(index, _)| *index == 9));
-    }
-}

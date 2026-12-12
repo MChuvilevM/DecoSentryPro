@@ -441,9 +441,31 @@ fn load_config() -> (Vec<NodeState>, String) {
             let clean = raw.trim_start_matches('\u{feff}');
             match serde_json::from_str::<Vec<NodeConfig>>(clean) {
                 Ok(list) => {
-                    let count = list.len();
-                    let nodes = list.into_iter().map(NodeState::from_config).collect();
-                    (nodes, format!("Загружено узлов из config.json: {}", count))
+                    let mut nodes = Vec::new();
+                    let mut errors = Vec::new();
+
+                    for (index, config) in list.into_iter().enumerate() {
+                        match config.validate() {
+                            Ok(()) => nodes.push(NodeState::from_config(config)),
+                            Err(error) => errors.push(format!("Узел {}: {}", index + 1, error)),
+                        }
+                    }
+
+                    if errors.is_empty() {
+                        let count = nodes.len();
+                        (nodes, format!("Загружено узлов из config.json: {}", count))
+                    } else {
+                        let error_count = errors.len();
+                        (
+                            nodes,
+                            format!(
+                                "Загружено узлов: {}. Пропущено записей: {}. {}",
+                                nodes.len(),
+                                error_count,
+                                errors.join("; ")
+                            ),
+                        )
+                    }
                 }
                 Err(e) => (vec![], format!("Ошибка парсинга config.json: {}", e)),
             }
