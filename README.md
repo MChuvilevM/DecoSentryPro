@@ -12,9 +12,9 @@
 
 ## ᚠ Описание / Description
 
-**[RU]** **DecoSentryPro** — инструмент автоматизации инфраструктуры для мониторинга Mesh-сетей TP-Link Deco (10+ узлов). Локальное решение на базе **PowerShell 5.1**, заменяющее облачные аналоги и поддерживающее интеграцию с **«1С:Предприятие 8.3»**
+**[RU]** **DecoSentryPro** — локальный инструмент мониторинга Mesh-сетей TP-Link Deco (10+ узлов). Нативное приложение на **Rust и egui** с интеграцией в **«1С:Предприятие 8.3»** через JSON. В репозитории также сохранена PowerShell/WPF-реализация.
 
-**[EN]** **DecoSentryPro** is an infrastructure automation tool for monitoring TP-Link Deco mesh networks (10+ nodes) A standalone solution built on **PowerShell 5.1** to replace cloud-based monitoring, featuring **1C:Enterprise 8.3** data exchange support
+**[EN]** **DecoSentryPro** is a local monitoring tool for TP-Link Deco mesh networks (10+ nodes). It includes a native **Rust/egui** application with **1C:Enterprise 8.3** JSON integration, while retaining the earlier PowerShell/WPF implementation.
 
 > [!IMPORTANT]
 > **[RU]** Разработано в рамках системы автоматизации для **ЦССВ №11**.
@@ -50,11 +50,13 @@
 
 ## ᛏ Технический стек / Technical Stack
 
-*   **Logic:** PowerShell 5.1 (Advanced Scripting)
+*   **Core application:** Rust (edition 2021)
+*   **Desktop UI:** egui / eframe
+*   **Async runtime:** Tokio
+*   **Serialization & export:** Serde, JSON, CSV
 *   **Enterprise Integration:** 1C:Enterprise 8.3 (BSL / JSON Exchange)
-*   **IDE:** PowerShell ISE
-*   **Frontend:** XAML / Windows Presentation Foundation (WPF)
-*   **Data:** JSON (Config & 1C Exchange), CSV (Reporting)
+*   **Legacy implementation:** PowerShell 5.1 / WPF
+*   **CI:** GitHub Actions (Rust build and BSL static analysis)
 
 ---
 
@@ -96,8 +98,9 @@
 
 ## ᚦ Структура проекта / Project Structure
 
-*   `main.ps1` — Core application logic / Основная логика
-*   `config.json` — Network topology / Топология сети
+*   `src/` — Rust application, network discovery, ping and export modules
+*   `config/config.example.json` — Example node configuration
+*   `src/main.ps1` — Legacy PowerShell/WPF implementation
 *   `integrations/1c/DecoSentryImport.bsl` — 1C:Enterprise 8.3 import module / Модуль загрузки для 1С
 *   `assets/` — Media resources / Медиа ресурсы
 *   `DecoSentryPro_v4.exe` — Standalone binary / Скомпилированный файл
